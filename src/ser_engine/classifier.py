@@ -28,7 +28,12 @@ class EmotionResult:
     confidence: float       # softmax probability of chosen tone
     valence: float          # -1..1
     arousal: float          # 0..1 (stored -1..1 compatible: see below)
-    scores: dict            # tone -> probability
+    scores: dict            # tone -> probability (10 codebook tones, sums to 1)
+
+    @property
+    def class_scores(self) -> dict:
+        """Alias for ``scores`` — the backend-interface name (v0.2.0)."""
+        return self.scores
 
 
 def _sigmoid(z: float) -> float:

@@ -37,10 +37,11 @@ mic / audio chunks
 StreamingEngine ── VAD gate, sliding windows, hysteresis (streaming.py)
       │
       ▼
-Feature front-end ── baseline: numpy prosody (features.py)
-      │              roadmap: emotion2vec+ / SenseVoiceSmall embeddings
+Backend (backends/) ── prosody baseline (numpy, always available)
+      │                emotion2vec+ via FunASR (lazy ML import, v0.2.0)
+      │                hybrid fusion 0.7/0.3 (fear-vs-tense separator)
       ▼
-EmotionClassifier ── valence/arousal estimate -> tone + intensity (classifier.py)
+EmotionResult ── tone + intensity + valence/arousal + class_scores
       │
       ▼
 Codebook v2 ── tone × intensity -> soundscape params (codebook.py + codebook_v2.json)
@@ -61,7 +62,69 @@ and sets the floor embedding backends must beat on the same harness
 pip install -r requirements.txt          # numpy only for the baseline
 PYTHONPATH=src python3 examples/demo.py  # synthetic calm/tense/joy/... demo
 PYTHONPATH=src python3 tests/test_engine.py
+PYTHONPATH=src python3 tests/test_backends.py   # mock-based, no torch needed
+PYTHONPATH=src python3 -m ser_engine.cli predict narration.wav --backend prosody
+PYTHONPATH=src python3 -m ser_engine.cli benchmark --backend prosody
 ```
+
+## v0.2.0 — emotion2vec+ backend (major milestone)
+
+Three interchangeable backends behind one interface
+(`predict(waveform, sample_rate) -> EmotionResult`):
+
+| Backend | Needs | Strength |
+|---|---|---|
+| `prosody` | numpy only | always available; intensity/arousal; covers tense/awe/humor |
+| `emotion2vec` | `requirements-ml.txt` + weights | trained emotion classes; separates fear-vs-tense, angry-vs-tense |
+| `hybrid` | ML stack | 0.7 emotion2vec + 0.3 prosody fusion — recommended for the game |
+
+```bash
+pip install -r requirements-ml.txt       # funasr + torch (separate, optional)
+PYTHONPATH=src python3 -m ser_engine.cli predict narration.wav --backend hybrid
+# first run downloads iic/emotion2vec_plus_large (~1 GB) from ModelScope
+```
+
+```python
+from ser_engine import make_backend
+backend = make_backend("hybrid")          # or "prosody" / "emotion2vec"
+result = backend.predict(waveform, sample_rate=16000)
+result.tone, result.intensity, result.class_scores   # e.g. "fear", 3, {...}
+```
+
+Design points: **lazy loading** (importing the package never imports torch or
+downloads weights; clear install hint if the ML stack is missing),
+**abstain fallback** (emotion2vec+ `other`/`unknown` winning defers to
+prosody instead of inventing an emotion), **embedding extraction**
+(`extract_embedding()`) for a future linear valence/arousal head, and
+**mock-tested** — the full suite passes with no torch installed via an
+injected fake FunASR model.
+
+### Label mapping: emotion2vec+ 9 classes -> codebook 10 tones
+
+| emotion2vec+ | codebook tone | | emotion2vec+ | codebook tone |
+|---|---|---|---|---|
+| 生气/angry | angry | | 中立/neutral | calm |
+| 厌恶/disgusted | disgust | | 难过/sad | sad |
+| 恐惧/fearful | fear | | 吃惊/surprised | surprise |
+| 开心/happy | joy | | 其他/other, `<unk>` | abstain -> prosody fallback |
+
+emotion2vec+ has no tense/awe/humor classes; hybrid fusion recovers those
+from prosody. Intensity (absent from emotion2vec+) is derived from score
+margin + loudness; valence/arousal are score-weighted codebook prototypes.
+
+> **Honest status.** v0.2.0 code is complete and mock-tested, but has not yet
+> run against real weights in this environment (no torch here). Next step —
+> validate on Megan's machine:
+>
+> ```bash
+> pip install -r requirements-ml.txt
+> PYTHONPATH=src python3 -m ser_engine.cli predict <a-real-narration.wav> --backend hybrid
+> PYTHONPATH=src python3 -m ser_engine.cli benchmark --backend hybrid
+> ```
+>
+> then record WA/UA/macro-F1 on labelled clips (IEMOCAP/CASIA-style) vs the
+> prosody floor on the same harness, and tune fusion weights/intensity
+> thresholds from those numbers.
 
 ## Codebook v3
 
@@ -91,9 +154,9 @@ soundscape intensifies smoothly with the narrator's voice.
 ## Roadmap
 
 1. **Now (baseline)**: prosody engine + codebook + streaming + eval harness. ✅
-2. **Embedding backend**: emotion2vec+ embeddings behind the same
-   `EmotionClassifier` interface; train valence/arousal head; compare against
-   HuBERT/wav2vec2 baselines on WA/UA/macro-F1.
+2. **Embedding backend** ✅ v0.2.0: emotion2vec+ + hybrid fusion behind the
+   Backend interface. Remaining: real-weights validation, valence/arousal
+   head on embeddings, HuBERT/wav2vec2 comparison on WA/UA/macro-F1.
 3. **Streaming ASR+emotion**: SenseVoiceSmall via sherpa-onnx; use transcript
    keywords (dragon, storm, tavern...) as a second signal beside emotion.
 4. **On-device**: ONNX int8 + CoreML export, latency/battery benchmark on
@@ -114,6 +177,11 @@ src/ser_engine/
   classifier.py         baseline valence/arousal -> tone/intensity
   streaming.py          sliding windows + hysteresis
   evaluate.py           WA/UA/macro-F1, confusion matrix, latency
+  cli.py                predict / benchmark command line
+  backends/             Backend interface + prosody / emotion2vec+ / hybrid
 examples/demo.py        synthetic-signal demo
 tests/test_engine.py    synthetic-signal tests (no external data)
+tests/test_backends.py  mock-based backend tests (no torch needed)
+requirements-ml.txt     optional funasr/torch stack for emotion2vec+
+CHANGELOG.md            release history
 ```

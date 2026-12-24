@@ -1,0 +1,9 @@
+# Optional ML stack for the emotion2vec+ backend (v0.2.0).
+# NOT needed for the prosody baseline, tests, or CLI prosody mode.
+# Install:  pip install -r requirements-ml.txt
+# Weights (iic/emotion2vec_plus_large, ~1 GB) download from ModelScope on
+# first predict(). Verify the FunASR weight license before commercial use.
+funasr>=1.1
+torch>=2.2
+torchaudio>=2.2
+modelscope>=1.14
