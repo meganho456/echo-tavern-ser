@@ -38,6 +38,7 @@ StreamingEngine ── VAD gate, sliding windows, hysteresis (streaming.py)
       │
       ▼
 Backend (backends/) ── prosody baseline (numpy, always available)
+      │                librosa features (lazy import, v0.3.0)
       │                emotion2vec+ via FunASR (lazy ML import, v0.2.0)
       │                hybrid fusion 0.7/0.3 (fear-vs-tense separator)
       ▼
@@ -63,6 +64,7 @@ pip install -r requirements.txt          # numpy only for the baseline
 PYTHONPATH=src python3 examples/demo.py  # synthetic calm/tense/joy/... demo
 PYTHONPATH=src python3 tests/test_engine.py
 PYTHONPATH=src python3 tests/test_backends.py   # mock-based, no torch needed
+PYTHONPATH=src python3 tests/test_librosa_backend.py  # mock-based, no librosa needed
 PYTHONPATH=src python3 -m ser_engine.cli predict narration.wav --backend prosody
 PYTHONPATH=src python3 -m ser_engine.cli benchmark --backend prosody
 ```
@@ -126,6 +128,42 @@ margin + loudness; valence/arousal are score-weighted codebook prototypes.
 > prosody floor on the same harness, and tune fusion weights/intensity
 > thresholds from those numbers.
 
+## v0.3.0 — librosa feature backend
+
+A fourth backend between the numpy baseline and the transformer: no model
+weights, no training data, but a professional feature front-end.
+
+```bash
+pip install librosa>=0.10                # just this backend (pulls numba/scipy)
+PYTHONPATH=src python3 -m ser_engine.cli predict narration.wav --backend librosa
+PYTHONPATH=src python3 -m ser_engine.cli benchmark --backend librosa
+```
+
+| | `prosody` (numpy) | `librosa` (v0.3.0) |
+|---|---|---|
+| Pitch | one autocorrelation estimate per window | YIN f0 track + piptrack voicing; median, range, variability (semitones) |
+| Spectrum | one FFT centroid/rolloff | frame-mean centroid/rolloff/ZCR + spectral contrast |
+| Timbre/tonality | — | MFCC means/stds/deltas, chroma + entropy/concentration |
+| Rhythm | frame-RMS dynamics | + tempo and onset rate (speech-rate proxies) |
+| VA mapping | classifier curve | **same** classifier curve on improved features, + small clipped (±0.25) documented adjustments for f0 expressiveness, onset/tempo, contrast harshness, MFCC variability |
+| Needs | numpy | librosa (lazy import; clear install hint if missing) |
+
+Design points: sharing the baseline's VA curve keeps the backends directly
+comparable on the eval harness (delta = front-end, not a new heuristic);
+MFCC/chroma *means* are not hand-mapped to valence/arousal (speaker/channel
+dependent) — they are exposed, with everything else, as a fixed 73-dim
+`feature_vector()` (`FEATURE_NAMES` in `backends/librosa_backend.py`) for a
+future trained VA head, mirroring emotion2vec+'s `extract_embedding()`.
+
+> **Honest status.** v0.3.0 is code-complete and mock-tested (injected
+> FakeLibrosa; suite passes with no librosa installed), but has not yet run
+> against real librosa in this environment. Validate on Megan's machine:
+> `pip install librosa>=0.10`, then predict/benchmark above and record
+> WA/UA/macro-F1 vs the prosody floor on labelled clips. It is still
+> hand-crafted features + heuristics, not a trained SER model, and does not
+> replace emotion2vec+/hybrid. **SenseVoice (roadmap item 3) is still
+> pending** — not part of v0.3.0.
+
 ## Codebook v3
 
 `codebook_v2.json` (version field 3.0, filename kept for path stability) is an
@@ -178,10 +216,11 @@ src/ser_engine/
   streaming.py          sliding windows + hysteresis
   evaluate.py           WA/UA/macro-F1, confusion matrix, latency
   cli.py                predict / benchmark command line
-  backends/             Backend interface + prosody / emotion2vec+ / hybrid
+  backends/             Backend interface + prosody / librosa / emotion2vec+ / hybrid
 examples/demo.py        synthetic-signal demo
 tests/test_engine.py    synthetic-signal tests (no external data)
 tests/test_backends.py  mock-based backend tests (no torch needed)
-requirements-ml.txt     optional funasr/torch stack for emotion2vec+
+tests/test_librosa_backend.py  mock-based librosa tests (no librosa needed)
+requirements-ml.txt     optional funasr/torch/librosa stack
 CHANGELOG.md            release history
 ```

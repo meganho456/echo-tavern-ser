@@ -1,5 +1,40 @@
 # Changelog
 
+## v0.3.0 — librosa feature backend
+
+- **LibrosaBackend** (`backends/librosa_backend.py`, CLI `--backend
+  librosa`, `make_backend("librosa")`): frame-level f0 track (YIN +
+  piptrack voicing, f0 median/range/variability in semitones), MFCC
+  means/stds/deltas, spectral contrast, chroma (+ entropy/concentration),
+  tempo/onset rate, frame RMS/ZCR/centroid/rolloff. Lazy import with a
+  clear install hint; `librosa_module` injection seam for tests.
+- **Design**: librosa features fold into an improved `ProsodyFeatures`
+  and run through the *same* VA classifier as the numpy baseline (so
+  backends stay comparable on the eval harness), plus small clipped
+  (±0.25) documented VA adjustments from dimensions the baseline cannot
+  express: f0 expressiveness, onset-rate/tempo speech-rate proxies,
+  spectral-contrast harshness, MFCC variability, chroma concentration
+  (tiny weight — weak cue on speech). MFCC/chroma means are carried in
+  the fixed 73-dim `feature_vector()` (`FEATURE_NAMES`) for a future
+  trained VA head, not hand-mapped to valence/arousal.
+- `EmotionClassifier.classify_va()` split out of `classify_features()`
+  so richer front-ends share the exact prototype/softmax/intensity
+  mapping. No behaviour change for existing backends.
+- **Tests**: 6 new mock-based tests (injected FakeLibrosa with the real
+  API surface: calm-vs-tense direction, feature vector shape/finiteness,
+  silence/short-clip safety, tempo/onset failure degradation, lazy-import
+  hint, factory/CLI registration). Full suite passes with no librosa
+  installed.
+- `requirements-ml.txt` adds `librosa>=0.10` (or install librosa alone
+  for just this backend); base install stays numpy-only. Package
+  version 0.3.0.
+
+Status: code complete and mock-tested; librosa is not installed in this
+environment, so real-librosa validation (feature sanity + WA/UA/macro-F1
+vs the prosody floor on labelled clips) is still pending — same caveat
+as emotion2vec+ real weights. **SenseVoice backend remains pending**
+(roadmap item 3, not part of this release); on-device export likewise.
+
 ## v0.2.0 — emotion2vec+ backend (major milestone)
 
 - **Backend interface** (`ser_engine.backends`): `predict(waveform, sample_rate)

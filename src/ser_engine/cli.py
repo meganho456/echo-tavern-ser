@@ -1,4 +1,4 @@
-"""Command-line interface (v0.2.0).
+"""Command-line interface (v0.3.0).
 
     python -m ser_engine.cli predict narration.wav --backend hybrid
     python -m ser_engine.cli benchmark --backend prosody --repeats 20
@@ -19,7 +19,7 @@ import numpy as np
 from .backends import make_backend
 from .evaluate import format_report, metrics
 
-BACKENDS = ("prosody", "emotion2vec", "hybrid")
+BACKENDS = ("prosody", "librosa", "emotion2vec", "hybrid")
 
 
 def read_wav(path: str):
@@ -120,7 +120,7 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     try:
         return args.func(args)
-    except ImportError as exc:  # ML stack missing: clear, actionable message
+    except ImportError as exc:  # optional stack missing: clear, actionable message
         print(str(exc), file=sys.stderr)
         return 2
 

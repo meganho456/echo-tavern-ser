@@ -65,6 +65,17 @@ class EmotionClassifier:
 
     def classify_features(self, f: ProsodyFeatures) -> EmotionResult:
         valence, arousal = self.valence_arousal(f)
+        return self.classify_va(valence, arousal)
+
+    def classify_va(self, valence: float, arousal: float) -> EmotionResult:
+        """Nearest-prototype tone/intensity for a VA estimate (v0.3.0).
+
+        Split out so richer front-ends (librosa backend) can adjust the
+        VA estimate from extra feature dimensions while sharing the exact
+        prototype/softmax/intensity mapping with the baseline.
+        """
+        valence = float(np.clip(valence, -1, 1))
+        arousal = float(np.clip(arousal, 0, 1))
         # distance to tone prototypes (codebook arousal is 0..1-ish scale)
         logits = {}
         for tone, (pv, pa) in self.prototypes.items():
