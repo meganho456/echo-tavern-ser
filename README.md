@@ -63,10 +63,12 @@ PYTHONPATH=src python3 examples/demo.py  # synthetic calm/tense/joy/... demo
 PYTHONPATH=src python3 tests/test_engine.py
 ```
 
-## Codebook v2
+## Codebook v3
 
-`codebook_v2.json` is an original design: six tones
-（平静 calm / 欢乐 joy / 紧张 tense / 悲伤 sad / 愤怒 angry / 惊讶 surprise)
+`codebook_v2.json` (version field 3.0, filename kept for path stability) is an
+original design: ten tones
+（平静 calm / 欢乐 joy / 紧张 tense / 悲伤 sad / 愤怒 angry / 惊讶 surprise /
+恐惧 fear / 厌恶 disgust / 敬畏 awe / 幽默 humor)
 × intensity 1–3, each mapped to soundscape parameters
 (tempo_bpm, density, brightness, reverb, gain_db), named audio layers, and a
 game effect. Intensity modifiers scale parameters monotonically, so the

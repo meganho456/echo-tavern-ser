@@ -30,7 +30,8 @@ def synth(freq, amp, seconds=1.5, tremolo_hz=0.0, noise=0.0, seed=0):
 
 def test_codebook_loads_and_maps():
     cb = Codebook.default()
-    for tone in ("calm", "joy", "tense", "sad", "angry", "surprise"):
+    for tone in ("calm", "joy", "tense", "sad", "angry", "surprise",
+                 "fear", "disgust", "awe", "humor"):
         lo, hi = cb.soundscape(tone, 1), cb.soundscape(tone, 3)
         assert hi.tempo_bpm >= lo.tempo_bpm
         assert 0 <= lo.density <= 1 and 0 <= hi.reverb <= 1

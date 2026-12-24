@@ -5,7 +5,8 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
-TONES = ("calm", "joy", "tense", "sad", "angry", "surprise")
+TONES = ("calm", "joy", "tense", "sad", "angry", "surprise",
+         "fear", "disgust", "awe", "humor")
 PARAM_KEYS = ("tempo_bpm", "density", "brightness", "reverb", "gain_db")
 
 

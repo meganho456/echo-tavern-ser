@@ -29,6 +29,8 @@ CASES = {
     "sad narration    (95 Hz, very quiet)    ": synth(95, 0.03),
     "joyful narration (240 Hz, bright, lively)": synth(240, 0.25, tremolo_hz=5),
     "tense narration  (200 Hz, loud, shaky)  ": synth(200, 0.35, tremolo_hz=9, noise=0.02),
+    "fearful whisper  (260 Hz, shaky, breathy)": synth(260, 0.18, tremolo_hz=11, noise=0.04),
+    "humorous aside   (220 Hz, bouncy)        ": synth(220, 0.22, tremolo_hz=7),
     "angry shout      (150 Hz, very loud, harsh)": synth(150, 0.6, noise=0.08),
 }
 

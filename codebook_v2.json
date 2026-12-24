@@ -1,6 +1,6 @@
 {
-  "version": "2.0",
-  "description": "Original tone x intensity codebook mapping speech emotion to tabletop-game soundscape parameters. Designed for Echo Tavern / TableTalk-style live narration.",
+  "version": "3.0",
+  "description": "Original tone x intensity codebook (v3: ten tones) mapping speech emotion to tabletop-game soundscape parameters. Designed for Echo Tavern / TableTalk-style live narration.",
   "intensity_scale": {
     "1": "subtle",
     "2": "clear",
@@ -136,6 +136,78 @@
         "sudden_silence_then_sting"
       ],
       "game_effect": "reveal, plot_twist"
+    },
+    "fear": {
+      "zh": "恐惧",
+      "valence": -0.55,
+      "arousal": 0.88,
+      "base": {
+        "tempo_bpm": 88,
+        "density": 0.4,
+        "brightness": 0.3,
+        "reverb": 0.85,
+        "gain_db": -9
+      },
+      "soundscape_layers": [
+        "dissonant_strings",
+        "creaking_door",
+        "sub_pulse"
+      ],
+      "game_effect": "fear_check, party_morale_-3"
+    },
+    "disgust": {
+      "zh": "厌恶",
+      "valence": -0.7,
+      "arousal": 0.55,
+      "base": {
+        "tempo_bpm": 70,
+        "density": 0.35,
+        "brightness": 0.3,
+        "reverb": 0.5,
+        "gain_db": -12
+      },
+      "soundscape_layers": [
+        "bubbling_swamp",
+        "flies",
+        "muted_horn"
+      ],
+      "game_effect": "poison_swamp, party_morale_-2"
+    },
+    "awe": {
+      "zh": "敬畏",
+      "valence": 0.45,
+      "arousal": 0.45,
+      "base": {
+        "tempo_bpm": 66,
+        "density": 0.4,
+        "brightness": 0.65,
+        "reverb": 0.9,
+        "gain_db": -11
+      },
+      "soundscape_layers": [
+        "choir_pad",
+        "crystal_chimes",
+        "deep_bell"
+      ],
+      "game_effect": "revelation, party_morale_+4"
+    },
+    "humor": {
+      "zh": "幽默",
+      "valence": 0.75,
+      "arousal": 0.55,
+      "base": {
+        "tempo_bpm": 124,
+        "density": 0.6,
+        "brightness": 0.85,
+        "reverb": 0.3,
+        "gain_db": -8
+      },
+      "soundscape_layers": [
+        "pizzicato_strings",
+        "slide_whistle",
+        "tavern_laughter"
+      ],
+      "game_effect": "comic_relief, party_morale_+6"
     }
   },
   "intensity_modifiers": {
