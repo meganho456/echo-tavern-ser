@@ -1,0 +1,164 @@
+{
+  "version": "2.0",
+  "description": "Original tone x intensity codebook mapping speech emotion to tabletop-game soundscape parameters. Designed for Echo Tavern / TableTalk-style live narration.",
+  "intensity_scale": {
+    "1": "subtle",
+    "2": "clear",
+    "3": "full"
+  },
+  "parameter_ranges": {
+    "tempo_bpm": [
+      40,
+      160
+    ],
+    "density": [
+      0.0,
+      1.0
+    ],
+    "brightness": [
+      0.0,
+      1.0
+    ],
+    "reverb": [
+      0.0,
+      1.0
+    ],
+    "gain_db": [
+      -24,
+      0
+    ]
+  },
+  "tones": {
+    "calm": {
+      "zh": "平静",
+      "valence": 0.2,
+      "arousal": 0.15,
+      "base": {
+        "tempo_bpm": 60,
+        "density": 0.25,
+        "brightness": 0.35,
+        "reverb": 0.55,
+        "gain_db": -14
+      },
+      "soundscape_layers": [
+        "soft_pad",
+        "distant_birds",
+        "gentle_stream"
+      ],
+      "game_effect": "party_morale_+2, safe_rest"
+    },
+    "joy": {
+      "zh": "欢乐",
+      "valence": 0.85,
+      "arousal": 0.7,
+      "base": {
+        "tempo_bpm": 112,
+        "density": 0.65,
+        "brightness": 0.8,
+        "reverb": 0.35,
+        "gain_db": -8
+      },
+      "soundscape_layers": [
+        "lute_melody",
+        "tavern_chatter",
+        "hand_drums"
+      ],
+      "game_effect": "party_morale_+8, celebration"
+    },
+    "tense": {
+      "zh": "紧张",
+      "valence": -0.35,
+      "arousal": 0.8,
+      "base": {
+        "tempo_bpm": 96,
+        "density": 0.55,
+        "brightness": 0.45,
+        "reverb": 0.65,
+        "gain_db": -10
+      },
+      "soundscape_layers": [
+        "low_strings",
+        "heartbeat_drum",
+        "wind"
+      ],
+      "game_effect": "initiative_check, ambush_risk"
+    },
+    "sad": {
+      "zh": "悲伤",
+      "valence": -0.8,
+      "arousal": 0.25,
+      "base": {
+        "tempo_bpm": 52,
+        "density": 0.2,
+        "brightness": 0.25,
+        "reverb": 0.75,
+        "gain_db": -16
+      },
+      "soundscape_layers": [
+        "solo_cello",
+        "rain",
+        "distant_bell"
+      ],
+      "game_effect": "party_morale_-4, story_beat"
+    },
+    "angry": {
+      "zh": "愤怒",
+      "valence": -0.75,
+      "arousal": 0.95,
+      "base": {
+        "tempo_bpm": 140,
+        "density": 0.85,
+        "brightness": 0.7,
+        "reverb": 0.3,
+        "gain_db": -5
+      },
+      "soundscape_layers": [
+        "war_drums",
+        "brass_stabs",
+        "thunder"
+      ],
+      "game_effect": "combat_start, intimidation"
+    },
+    "surprise": {
+      "zh": "惊讶",
+      "valence": 0.3,
+      "arousal": 0.9,
+      "base": {
+        "tempo_bpm": 120,
+        "density": 0.6,
+        "brightness": 0.9,
+        "reverb": 0.5,
+        "gain_db": -7
+      },
+      "soundscape_layers": [
+        "harp_gliss",
+        "chime",
+        "sudden_silence_then_sting"
+      ],
+      "game_effect": "reveal, plot_twist"
+    }
+  },
+  "intensity_modifiers": {
+    "1": {
+      "tempo_bpm": -8,
+      "density": -0.15,
+      "brightness": -0.1,
+      "reverb": 0.05,
+      "gain_db": -4
+    },
+    "2": {
+      "tempo_bpm": 0,
+      "density": 0.0,
+      "brightness": 0.0,
+      "reverb": 0.0,
+      "gain_db": 0
+    },
+    "3": {
+      "tempo_bpm": 14,
+      "density": 0.2,
+      "brightness": 0.15,
+      "reverb": -0.08,
+      "gain_db": 3
+    }
+  }
+}

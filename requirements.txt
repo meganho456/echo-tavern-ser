@@ -1,0 +1,7 @@
+numpy>=1.24
+# Optional extras (not needed for the baseline; install per roadmap):
+# onnxruntime>=1.17        # on-device inference for emotion2vec+/SenseVoice exports
+# sherpa-onnx>=1.10        # SenseVoiceSmall ASR + emotion + audio events, streaming
+# funasr>=1.0              # reference implementation / weight conversion (check license)
+# torch>=2.2               # training the valence/arousal head
+# coremltools>=7.0         # iOS CoreML int8 conversion (macOS only)
